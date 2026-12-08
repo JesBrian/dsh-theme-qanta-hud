@@ -217,8 +217,11 @@ if (!SKIP_PR) {
       body: readFileSync(resolve(root, 'submission', 'PR_BODY.md'), 'utf8'),
     }))
   } catch (e) {
-    if (!/already exists/.test(e.message)) throw e
-    pr = (await api(`/repos/${REGISTRY}/pulls?head=${login}:${prBranch}&state=open&base=${branch}`))[0]
+    // A second run finds the open PR and reuses it.
+    const existing = await api(`/repos/${REGISTRY}/pulls?state=open&head=${login}:${prBranch}&base=${branch}`)
+    pr = Array.isArray(existing) ? existing[0] : null
+    if (!pr) throw e
+    log('reusing the open registry PR')
   }
   log(`registry PR: ${pr.html_url}`)
 }
