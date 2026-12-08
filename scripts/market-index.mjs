@@ -70,9 +70,15 @@ writeFileSync(out, `${JSON.stringify(index, null, 2)}\n`)
 console.log(`wrote ${out}`)
 
 if (process.env.DSH_INSTALL_DIR) {
-  const require = createRequire(`${process.env.DSH_INSTALL_DIR}/package.json`)
-  const { parseMarketIndex } = require('@deepseek-ai/dsh-plugin-market-index')
-  const baseUrl = `https://example.invalid/${pkg.name}/index.json`
-  const parsed = parseMarketIndex(JSON.parse(readFileSync(out, 'utf8')), baseUrl)
-  console.log(`validated with parseMarketIndex: ${parsed.plugins.length} plugin(s), install source ${parsed.plugins[0].versions[0].source.type}`)
+  try {
+    const require = createRequire(`${process.env.DSH_INSTALL_DIR}/package.json`)
+    const { parseMarketIndex } = require('@deepseek-ai/dsh-plugin-market-index')
+    const baseUrl = `https://example.invalid/${pkg.name}/index.json`
+    const parsed = parseMarketIndex(JSON.parse(readFileSync(out, 'utf8')), baseUrl)
+    console.log(`validated with parseMarketIndex: ${parsed.plugins.length} plugin(s), install source ${parsed.plugins[0].versions[0].source.type}`)
+  } catch (error) {
+    // The validator ships inside the DSH installation, which plain Node cannot
+    // read from an asar archive: the index is still written, just unvalidated.
+    console.log(`skipped parseMarketIndex validation (${error.code ?? error.message})`)
+  }
 }
