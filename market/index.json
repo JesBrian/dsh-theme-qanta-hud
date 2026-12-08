@@ -31,7 +31,7 @@
         "en": "HUD boot screen, cockpit wallpaper and cyan-on-navy palette for DeepSeek Harness.",
         "zh": "以高达00 驾驶舱菜单为灵感的 HUD 启动动画、驾驶舱壁纸与深蓝青色配色。"
       },
-      "icon": "https://github.com/JesBrian/dsh-theme-qanta-hud/raw/c560add799449ccbf9b33432531eb7a193beab7c/icon.svg",
+      "icon": "https://github.com/JesBrian/dsh-theme-qanta-hud/raw/2307d332845837f5710dcdde07f4bf3d53c7302f/icon.svg",
       "author": "JesBrian",
       "homepage": "https://github.com/JesBrian/dsh-theme-qanta-hud#readme",
       "repository": {
@@ -53,11 +53,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796747705,
+          "publishTimestamp": 1796748240,
           "source": {
             "type": "git",
             "url": "https://github.com/JesBrian/dsh-theme-qanta-hud",
-            "commit": "c560add799449ccbf9b33432531eb7a193beab7c"
+            "commit": "2307d332845837f5710dcdde07f4bf3d53c7302f"
           },
           "engines": {}
         }
