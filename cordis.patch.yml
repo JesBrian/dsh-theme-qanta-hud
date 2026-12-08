@@ -1,0 +1,6 @@
+# Qan[T] HUD theme: the Host row injects the boot screen into the shell's index
+# HTML; the same package's Client half (declared in package.json `dsh.client`)
+# registers the palette override layer, the cockpit wallpaper and the home HUD.
+- insert:
+    - id: qanta-hud-theme
+      name: dsh-theme-qanta-hud
