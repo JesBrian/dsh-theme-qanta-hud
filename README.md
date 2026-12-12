@@ -4,17 +4,17 @@ A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) theme bund
 
 The cockpit artwork uses **real frames** extracted from the reference recording (`BV1C8Nqe1EP8`, by EXAlexChen on Bilibili), covering the full HUD-deploy sequence. The uploader watermark is removed by mirroring the clean, symmetric side of each frame. The palette and UI chrome remain original CSS.
 
-> **Local use only.** These frames are third-party artwork. Keep the source credit and do not redistribute this bundle (or its frames) on a plugin market, npm, or any public channel. For a publishable build, replace the frame assets with original vector artwork.
-
 ![Boot screen](assets/preview-boot.jpg)
 
 ## What it does
 
 | Part | Where | Behaviour |
 |---|---|---|
-| **HUD boot screen** | Web shell `index.html` (Host row `qanta-hud-theme`, `webserver/index-inject`) | The fully-deployed HUD is on screen from the very first frame — no black lead-in, no cut to an empty cockpit — at native 1080p, then fades as soon as `#root` mounts. Any key or click skips it; `prefers-reduced-motion` collapses the animation; a CSS failsafe hides it if the dismiss script never runs. |
-| **Palette** | Client half, `ctx.theme.overrideTokens` | A cyan-on-navy alias-token layer for dark mode and a daylight variant for light mode. The ground surface (`--dsw-alias-bg-base`) is translucent so the cockpit reads through; cards, menus and overlays stay opaque. |
-| **Cockpit wallpaper** | Client half, `styles.insert` + `html[data-qanta-hud]` | Two fixed layers behind the shell: the idle cockpit frame and the deployed HUD as a ghost. On the blank home the HUD brightens and the centre ring frames the composer. Light mode inverts the artwork. |
+| **HUD boot screen** | Web shell `index.html` (Host row `qanta-hud-theme`, `webserver/index-inject`) | Plays the native 1080p HUD deploy clip (WebM/MP4, ~190–320 KB) — fluid and sharp at any window size — then holds the matching still and fades as soon as `#root` mounts. Any key or click skips it; `prefers-reduced-motion` jumps straight to the final frame; a CSS failsafe hides it if the dismiss script never runs. |
+| **Plugin-loading screen** | Host half, `index-inject` style on `[data-dsh-boot]` | The DSH web boot renders its own "HARNESS / Loading plugins…" screen before the shell mounts and before the themed boot overlay exists. A head stylesheet injected at page load reskins that screen with the same deployed-HUD backdrop, so there is no plain black flash. Always applied (independent of the `boot` switch); uses the stable `data-dsh-boot` attribute, not the app's hashed CSS-module classes. |
+| **Palette** | Client half, `ctx.theme.overrideTokens` | A sky-blue (`#7DD3FC`) on navy alias-token layer for dark mode and a daylight variant for light mode — sampled from the reference HUD's lighter blue. The ground surface (`--dsw-alias-bg-base`) is translucent so the cockpit reads through; cards, menus and overlays stay opaque. |
+| **Cockpit wallpaper** | Client half, `styles.insert` + `html[data-qanta-hud]` | Two fixed layers behind the shell: the idle cockpit line-art and the deployed HUD as a faint ghost. During conversations the static cockpit dominates, softened by a small blur so the message column stays readable (the `blur` setting, 4 px by default), with a subtle animated sky-blue light sweep and breathing halo (`qh-glow`, CSS only — no frame sequence) for gentle motion. On the blank home the artwork stays sharp, the HUD brightens and the centre ring frames the composer. Light mode inverts the artwork; `prefers-reduced-motion` freezes the effect. |
+| **Window drag** | Client half, `html[data-qanta-hud] body > div#qh-glow` | The ambient layer is a body child, which the shell marks `no-drag` — Electron composes app-regions from geometry, so a full-viewport `no-drag` box would subtract the header's drag row and leave the window undraggable. The theme declares its own layers `initial`, which contributes no box at all, so the header keeps its drag region. |
 
 ![Blank home](assets/preview-home.jpg)
 
@@ -34,16 +34,16 @@ Disable the bundle in **Plugins** to restore the previous theme, wallpaper and b
 
 ## Compatibility
 
-- DSH `0.2.2-rc.3` (Desktop `2.0.23-next`) — uses `webserver/index-inject` rows, `ctx.theme.overrideTokens`, `styles.insert`, and CSS `:has()` for the home state.
+- Declared as `engines.dsh`: `>=0.2.2-rc.3 <0.4.0-0`. DSH checks its running version against this range at installation and activation.
+- DSH `0.2.2-rc.3` (Desktop `2.0.23-next`) and `0.3.0-alpha.1` — uses `webserver/index-inject` rows, `ctx.theme.overrideTokens`, `styles.insert`, and CSS `:has()` for the home state.
 - Requires the Web shell (Desktop and `dsh --profile web`); a composition without the webserver simply skips the boot screen and the wallpaper (the palette still applies).
 
 ## Layout of this package
 
 ```
-index.js      Host half: injects still data URIs, the boot stylesheet, the overlay and its dismiss script
-assets/       frame-deployed.webp + frame-idle.webp (+ preview gallery)
+index.js      Host half: injects video/still data URIs, the boot stylesheet, the overlay and its dismiss script
+assets/       boot.mp4 + boot.webm (1080p deploy clip), frame-deployed/idle.webp (+ preview gallery)
 client.js     Client half: palette layer + the two wallpaper layers
-art.js        Legacy vector artwork builders (kept for reference; no longer injected)
 locale/       Plugin-page copy (en, zh) and the boot-screen strings
 scripts/      market-index.mjs — emits a validated format-1 plugin-market index
 submission/   Registry entry file and publishing steps

@@ -29,7 +29,7 @@ const WANT_NPM = args.has('--npm')
 const SKIP_PR = args.has('--skip-pr')
 const REGISTRY = 'awesome-dsh-plugin/awesome-dsh-plugin'
 const API = 'https://api.github.com'
-const BINARY = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.woff2', '.ttf'])
+const BINARY = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.woff2', '.ttf', '.mp4', '.webm'])
 
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
 const REPO = pkg.name

@@ -1,10 +1,18 @@
-**Theme bundle** — `dsh-theme-qanta-hud` 1.0.0 (MIT, no dependencies, no install scripts, no network calls).
+- [x] 只新增了一个文件 `data/plugins/JesBrian__dsh-theme-qanta-hud.yml`，整个投稿就是这一个文件。
+- [x] 仓库的 `package.json` 声明了 `dsh.bundle`（`dsh.bundle.patch: ./cordis.patch.yml`，浏览器半边声明在 `dsh.client`）。
+- [x] 仓库创建于 2026-12-08，已满 1 天。
+- [x] `category: theme` —— 这是一个界面主题。
+- [x] 描述只说明插件做什么，没有营销词。
+- [x] 为仓库添加了 `dsh-plugin` topic。
 
-- **HUD boot animation** — four `webserver/index-inject` rows (the shared art module, a head stylesheet, the fixed overlay and its dismiss script): the cockpit frame draws in, then the deployed HUD pops in group by group (ring, wings, label arcs, readout panels, fan bars); the overlay fades as soon as `#root` mounts, any key or click skips it, `prefers-reduced-motion` collapses every animation, and a CSS failsafe hides it if the dismiss script never runs.
-- **Cockpit wallpaper** — `styles.insert` + `html[data-qanta-hud]`: two fixed layers behind the shell — the menu state (light strips, pillars, header ruler, consoles, thin ring, wordmark) and the deployed HUD as a ghost that brightens on the blank home. Light mode inverts the artwork.
-- **Palette** — `ctx.theme.overrideTokens` with `{ light, dark }` pairs: cyan-on-navy for dark, a daylight variant for light; the ground surface token is translucent so the cockpit reads through while cards, menus and overlays stay opaque.
-- **Settings** — three row options on the bundle's page: `chatBackground` (`menu` / `hud` / `off`), `veil` (how opaque the ground surface is over the wallpaper) and `boot` (play the boot animation).
+**主题包 `dsh-theme-qanta-hud` 1.1.0**（MIT；无依赖、无安装脚本、不联网）。
 
-Declares `dsh.bundle.patch` + `dsh.client`; installs with `dsh plugin add github:JesBrian/dsh-theme-qanta-hud`. All artwork is drawn from scratch as inline SVG — no frames or assets from the film are redistributed.
+- **启动画面** —— Host 半边通过 `webserver/index-inject` 注入。页面加载时播放 HUD 展开动画（WebM/MP4），播完停在对应的静帧上，`#root` 挂载后淡出；任意按键或点击可跳过；开启「减少动态效果」时直接显示最后一帧；脚本没有运行时由 CSS 兜底隐藏。
+- **插件加载画面** —— 往 `<head>` 注入一段样式，给外壳自带的 `[data-dsh-boot]` 加载画面换上同一张背景。
+- **配色** —— Client 半边用 `ctx.theme.overrideTokens` 覆盖一组令牌（`{ light, dark }` 成对）：深色模式为深蓝底、天蓝（`#7DD3FC`），浅色模式为日光变体。底层背景令牌半透明，卡片、菜单和弹层保持不透明。
+- **壁纸** —— `styles.insert` + `html[data-qanta-hud]`，两层固定在界面背后：待机驾驶舱，以及一层淡淡的已展开 HUD。进入会话后壁纸轻微模糊以保证正文可读，并叠加缓慢的天蓝扫光与呼吸光晕（纯 CSS）；空白首页保持清晰，HUD 变亮，中央圆环框住输入框；浅色模式反转画面。
+- **设置** —— 组合包页面上有四个选项：`chatBackground`（`menu` / `hud` / `off`）、`veil`（底层背景的不透明度）、`blur`（会话中壁纸的模糊程度，默认 4 px）和 `boot`（是否播放启动动画）。
 
-Validated locally on DSH 0.2.2-rc.3 (Desktop 2.0.23-next).
+声明了 `dsh.bundle.patch` 与 `dsh.client`，兼容范围 `engines.dsh: >=0.2.2-rc.3 <0.4.0-0`，已在 DSH `0.3.0-alpha.1` 上验证。需要 Web 外壳（桌面版或 `dsh --profile web`）。安装：`dsh plugin add github:JesBrian/dsh-theme-qanta-hud`。
+
+素材说明：驾驶舱壁纸与启动画面取自参考视频 `BV1C8Nqe1EP8`（EXAlexChen，哔哩哔哩），已去除水印；配色与界面样式为原创 CSS。高达00 与 00 Qan[T] 的商标归其权利人所有，本主题是非官方的同人作品。

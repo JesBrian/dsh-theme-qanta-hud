@@ -12,9 +12,6 @@
  * with the uploader watermark removed by mirroring the clean half of the
  * symmetric frame. The Client half (client.js) owns everything that needs the
  * running app: the palette override layer and the cockpit wallpaper.
- *
- * This build is intended for local use only: keep the original reference and
- * credit the source; do not redistribute these frames in a published theme.
  */
 
 import { readFileSync } from 'node:fs'
@@ -23,7 +20,7 @@ import { readFileSync } from 'node:fs'
 export const name = 'qanta-hud-theme'
 
 /** Settings the Client half reads through `globalThis.__qantaHudConfig`. */
-const DEFAULTS = Object.freeze({ chatBackground: 'menu', veil: 60, boot: true })
+const DEFAULTS = Object.freeze({ chatBackground: 'menu', veil: 60, blur: 4, boot: true })
 
 // schemastery ships with DSH; resolve it lazily so a composition that cannot
 // intercept the bare request still loads the plugin with the default settings.
@@ -32,8 +29,9 @@ try { ({ default: z } = await import('@deepseek-ai/schemastery')) } catch { z = 
 
 /** Row configuration, edited from the bundle's page in Plugins. */
 export const Config = z?.object({
-  chatBackground: z.union(['menu', 'hud', 'off']).default(DEFAULTS.chatBackground).description('Conversation background: menu = the fully-deployed HUD (default); hud = deployed HUD with a stronger idle-cockpit underlay; off = plain navy'),
+  chatBackground: z.union(['menu', 'hud', 'off']).default(DEFAULTS.chatBackground).description('Conversation background: menu = idle cockpit line-art only (default); hud = deployed HUD with an idle-cockpit underlay; off = plain navy'),
   veil: z.number().step(5).min(0).max(100).default(DEFAULTS.veil).description('How opaque the ground surface is over the wallpaper, in percent (lower = wallpaper more visible)'),
+  blur: z.number().step(1).min(0).max(20).default(DEFAULTS.blur).description('How much the wallpaper softens behind a running conversation, in pixels (0 = sharp artwork)'),
   boot: z.boolean().default(DEFAULTS.boot).description('Play the HUD boot animation while the shell loads'),
 })
 
@@ -51,37 +49,53 @@ const assetUri = (file, mime) => {
 }
 
 /**
- * Shared frame data: the fully-deployed still shown from the very first paint
- * of the boot overlay, plus the idle still used by the Client wallpaper.
+ * Shared frame data: the boot clip (MP4 + WebM sources) plus the still frames
+ * used by the Client wallpaper. The clip is the real 1080p deploy sequence —
+ * no frame stepping, so it stays sharp and fluid at any window size.
  */
 const FRAMES = Object.freeze({
+  bootMp4: assetUri('boot.mp4', 'video/mp4'),
+  bootWebm: assetUri('boot.webm', 'video/webm'),
   deployed: assetUri('frame-deployed.webp', 'image/webp'),
   idle: assetUri('frame-idle.webp', 'image/webp'),
 })
 
 /**
- * The boot overlay: the fully-deployed HUD is on screen from the first frame —
- * no black lead-in, no cut to an empty cockpit. It simply holds until the
- * shell mounts, then fades out.
+ * The boot overlay: the HUD deploy clip plays once at native 1080p, then the
+ * fully-deployed still holds underneath while the shell mounts.
  */
 function bootHtml() {
-  return `<div id="qanta-hud-boot" aria-hidden="true"><div class="qh-hold"></div><button type="button" class="qh-hint"></button></div>`
+  return `<div id="qanta-hud-boot" aria-hidden="true"><video class="qh-sequence" autoplay muted playsinline preload="auto"><source src="${FRAMES.bootWebm}" type="video/webm"><source src="${FRAMES.bootMp4}" type="video/mp4"></video><div class="qh-hold"></div><button type="button" class="qh-hint"></button></div>`
 }
 
 /**
- * Head stylesheet: navy canvas from the very first paint, the deployed frame
- * filling the overlay immediately, the exit fade, and a CSS failsafe that
- * hides the overlay if the script never runs.
+ * Head stylesheet: navy canvas from the very first paint, the full-resolution
+ * deploy clip on top of a matching still (so playback hands off seamlessly),
+ * the exit fade, and a CSS failsafe that hides the overlay if the script never
+ * runs.
  */
 const BOOT_CSS = `#qanta-hud-boot{position:fixed;inset:0;z-index:2147483646;margin:0;display:grid;place-items:center;pointer-events:auto;user-select:none;cursor:progress;color:#fff;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#070d1f;animation:qh-failsafe .6s ease-in 12s forwards}
-#qanta-hud-boot .qh-hold{position:absolute;inset:0;width:100%;height:100%;display:block;background-image:url("${FRAMES.deployed}");background-position:center;background-repeat:no-repeat;background-size:cover}
+#qanta-hud-boot .qh-hold,#qanta-hud-boot .qh-sequence{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;background-position:center;background-repeat:no-repeat;background-size:cover}
+#qanta-hud-boot .qh-hold{background-image:url("${FRAMES.deployed}")}
+#qanta-hud-boot .qh-sequence{z-index:1}
 #qanta-hud-boot[data-phase=exit]{pointer-events:none;cursor:default;animation:qh-out .55s cubic-bezier(.4,0,.6,1) forwards}
 @keyframes qh-failsafe{to{opacity:0;visibility:hidden}}
 @keyframes qh-out{to{opacity:0}}
 .qh-hint{position:absolute;bottom:28px;left:0;right:0;z-index:2;margin:0 auto;width:max-content;appearance:none;border:0;background:none;padding:8px 14px;border-radius:6px;font:inherit;font-size:12px;letter-spacing:.28em;text-indent:.28em;color:rgb(255 255 255 / .78);cursor:pointer;opacity:0;animation:qh-fade .5s ease-out .6s forwards}
 .qh-hint:hover,.qh-hint:focus-visible{color:#fff;background:rgb(255 255 255 / .1);outline:none}
 @keyframes qh-fade{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){#qanta-hud-boot *,#qanta-hud-boot[data-phase=exit]{animation-duration:.01ms!important;animation-delay:0ms!important}#qanta-hud-boot{animation:qh-failsafe .01ms linear 12s forwards}}`
+@media (prefers-reduced-motion:reduce){#qanta-hud-boot .qh-sequence{display:none}#qanta-hud-boot *,#qanta-hud-boot[data-phase=exit]{animation-duration:.01ms!important;animation-delay:0ms!important}#qanta-hud-boot{animation:qh-failsafe .01ms linear 12s forwards}}`
+
+/**
+ * The application's own plugin-loading screen ([data-dsh-boot]) is rendered by
+ * the DSH web boot before the shell mounts, so it appears ahead of the themed
+ * boot overlay. It is themed via CSS variables and carries a stable
+ * `data-dsh-boot` attribute, so a stylesheet injected into <head> at page load
+ * restyles it before it is created. Give this earliest frame the same HUD
+ * backdrop instead of a plain black "HARNESS / Loading plugins" screen. The
+ * attribute selector survives the app's hashed CSS-module class names.
+ */
+const LOADING_CSS = `[data-dsh-boot]{background:linear-gradient(180deg,rgb(7 13 31/.40),rgb(7 13 31/.58)),url("${FRAMES.deployed}") center/cover no-repeat !important;--dsh-boot-label-primary:#eaf6ff;--dsh-boot-label-secondary:#c6d9e8;--dsh-boot-label-tertiary:#a9c4d8;--dsh-boot-border:rgb(125 211 252/35%);--dsh-boot-brand:#7dd3fc}`
 
 /**
  * Body script: hold the overlay for a minimum beat, then fade it as soon as
@@ -100,10 +114,24 @@ const BOOT_SCRIPT = `(() => {
   const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   let seen = false
   try { seen = sessionStorage.getItem('qh-seen') === '1'; sessionStorage.setItem('qh-seen', '1') } catch {}
-  const MIN = reduced ? 0 : seen ? 700 : 2300
+  const MIN = reduced ? 0 : seen ? 700 : 3200
   const STALL = 9000
   const hint = el.querySelector('.qh-hint')
   if (hint) hint.textContent = text.skip
+  // The video plays once; when it ends the matching still is already beneath
+  // it, so reveal it. If autoplay is blocked, fall back to the still quickly.
+  const video = el.querySelector('video.qh-sequence')
+  if (video) {
+    let started = false
+    const reveal = () => { video.style.display = 'none' }
+    video.addEventListener('playing', () => { started = true }, { once: true })
+    video.addEventListener('ended', reveal, { once: true })
+    video.addEventListener('error', reveal, { once: true })
+    const play = video.play()
+    if (play && typeof play.catch === 'function') play.then(() => {
+      window.setTimeout(() => { if (!started) reveal() }, 600)
+    }).catch(reveal)
+  }
   const start = performance.now()
   let done = false
   let obs = null
@@ -143,10 +171,12 @@ export function apply(ctx, config) {
   const cfg = { ...DEFAULTS, ...(config ?? {}) }
   if (!['menu', 'hud', 'off'].includes(cfg.chatBackground)) cfg.chatBackground = DEFAULTS.chatBackground
   if (!(typeof cfg.veil === 'number' && cfg.veil >= 0 && cfg.veil <= 100)) cfg.veil = DEFAULTS.veil
+  if (!(typeof cfg.blur === 'number' && cfg.blur >= 0 && cfg.blur <= 20)) cfg.blur = DEFAULTS.blur
   ctx.on('webserver/index-inject', (table) => {
     table.push(
       { kind: 'global', name: '__qantaHudConfig', value: cfg },
       { kind: 'global', name: '__qantaHudFrames', value: FRAMES },
+      { kind: 'style', text: LOADING_CSS },
     )
     if (cfg.boot) {
       table.push(

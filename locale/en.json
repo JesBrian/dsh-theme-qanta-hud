@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "00 Qan[T] HUD theme",
-    "description": "Gundam 00 cockpit theme: the fully-deployed HUD appears from the first frame of every load (about 2 s, any key or click skips it), the cockpit becomes the wallpaper behind every column, the blank home shows the centre ring with its cyan wings, and the palette turns cyan-on-navy with a daylight variant for light mode. Restart DSH once after enabling; disable the bundle to restore the previous theme, wallpaper and boot screen. Artwork uses watermark-removed frames from the reference video — for local use only.",
+    "description": "Gundam 00 cockpit theme: a HUD boot animation plays on every load (about 3 s, any key or click skips it), a static cockpit wallpaper with a slow sky-blue light sweep and breathing halo sits behind conversations and softens slightly once a session is running so the text stays readable, the blank home shows the centre ring with its cyan wings, and the palette turns sky-blue (#7DD3FC) on navy with a daylight variant for light mode. Restart DSH once after enabling; disable the bundle to restore the previous theme, wallpaper and boot screen. Artwork uses watermark-removed frames from the reference video.",
     "detail": "docs/DETAIL.md"
   },
   "boot": {

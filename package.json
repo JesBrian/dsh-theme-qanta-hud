@@ -1,8 +1,18 @@
 {
   "name": "dsh-theme-qanta-hud",
-  "version": "1.0.0",
-  "description": "Qan[T]-style HUD boot animation, cockpit wallpaper and cyan-on-navy palette for DeepSeek Harness.",
+  "version": "1.1.0",
+  "description": "Qan[T]-style HUD boot animation, cockpit wallpaper with ambient light effect and sky-blue palette for DeepSeek Harness.",
   "license": "MIT",
+  "author": "JesBrian",
+  "homepage": "https://github.com/JesBrian/dsh-theme-qanta-hud#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JesBrian/dsh-theme-qanta-hud.git"
+  },
+  "bugs": "https://github.com/JesBrian/dsh-theme-qanta-hud/issues",
+  "engines": {
+    "dsh": ">=0.2.2-rc.3 <0.4.0-0"
+  },
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -12,7 +22,6 @@
   },
   "files": [
     "index.js",
-    "art.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",

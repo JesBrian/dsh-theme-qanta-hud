@@ -45,11 +45,11 @@ const index = {
       name: pkg.name,
       title: { en: '00 Qan[T] HUD theme', zh: '00 Qan[T] HUD 主题' },
       description: {
-        en: 'HUD boot screen, cockpit wallpaper and cyan-on-navy palette for DeepSeek Harness.',
-        zh: '以高达00 驾驶舱菜单为灵感的 HUD 启动动画、驾驶舱壁纸与深蓝青色配色。',
+        en: pkg.description,
+        zh: '以高达00 驾驶舱菜单为灵感的 HUD 启动动画、带环境光效的驾驶舱壁纸与深蓝天蓝配色。',
       },
       icon: `${repo.replace(/\/$/, '')}/raw/${commit}/icon.svg`,
-      author: 'JesBrian',
+      author: typeof pkg.author === 'string' ? pkg.author : 'JesBrian',
       homepage: `${repo.replace(/\/$/, '')}#readme`,
       repository: { url: repo.replace(/\/$/, '') },
       metadata: { category: 'theme', keywords: pkg.keywords, labels: [] },
@@ -58,7 +58,9 @@ const index = {
           version: pkg.version,
           publishTimestamp: Math.floor(Date.now() / 1000),
           source: { type: 'git', url: repo.replace(/\/$/, ''), commit },
-          engines: {},
+          // Same range as package.json `engines.dsh`, so Discover shows the same
+          // compatibility before an install that the running DSH enforces after it.
+          engines: typeof pkg.engines?.dsh === 'string' ? { dsh: pkg.engines.dsh } : {},
         },
       ],
     },
