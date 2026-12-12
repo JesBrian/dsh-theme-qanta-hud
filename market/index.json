@@ -28,10 +28,10 @@
         "zh": "00 Qan[T] HUD 主题"
       },
       "description": {
-        "en": "HUD boot screen, cockpit wallpaper and cyan-on-navy palette for DeepSeek Harness.",
-        "zh": "以高达00 驾驶舱菜单为灵感的 HUD 启动动画、驾驶舱壁纸与深蓝青色配色。"
+        "en": "Qan[T]-style HUD boot animation, cockpit wallpaper with ambient light effect and sky-blue palette for DeepSeek Harness.",
+        "zh": "以高达00 驾驶舱菜单为灵感的 HUD 启动动画、带环境光效的驾驶舱壁纸与深蓝天蓝配色。"
       },
-      "icon": "https://github.com/JesBrian/dsh-theme-qanta-hud/raw/2307d332845837f5710dcdde07f4bf3d53c7302f/icon.svg",
+      "icon": "https://github.com/JesBrian/dsh-theme-qanta-hud/raw/52502e054f06d92621f2b920ba2cf9ab03b049f1/icon.svg",
       "author": "JesBrian",
       "homepage": "https://github.com/JesBrian/dsh-theme-qanta-hud#readme",
       "repository": {
@@ -52,14 +52,16 @@
       },
       "versions": [
         {
-          "version": "1.0.0",
-          "publishTimestamp": 1796748240,
+          "version": "1.1.0",
+          "publishTimestamp": 1797096551,
           "source": {
             "type": "git",
             "url": "https://github.com/JesBrian/dsh-theme-qanta-hud",
-            "commit": "2307d332845837f5710dcdde07f4bf3d53c7302f"
+            "commit": "52502e054f06d92621f2b920ba2cf9ab03b049f1"
           },
-          "engines": {}
+          "engines": {
+            "dsh": ">=0.2.2-rc.3 <0.4.0-0"
+          }
         }
       ]
     }
