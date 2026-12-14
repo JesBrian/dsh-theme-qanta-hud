@@ -22,17 +22,21 @@ export const name = 'qanta-hud-theme'
 /** Settings the Client half reads through `globalThis.__qantaHudConfig`. */
 const DEFAULTS = Object.freeze({ chatBackground: 'menu', veil: 60, blur: 4, boot: true })
 
-// schemastery ships with DSH; resolve it lazily so a composition that cannot
-// intercept the bare request still loads the plugin with the default settings.
+// The Config schema is what DSH reads for the bundle's Settings page; it only
+// recognises schemastery (a schema carrying `Symbol.for("schemastery")`), so a
+// zod schema would be reported as `unsupported`. schemastery is a declared
+// dependency, as in the stock bundles; the import stays dynamic so that a
+// profile where it has not been installed yet still loads the theme with the
+// default settings instead of failing the whole module.
 let z
 try { ({ default: z } = await import('@deepseek-ai/schemastery')) } catch { z = undefined }
 
 /** Row configuration, edited from the bundle's page in Plugins. */
 export const Config = z?.object({
-  chatBackground: z.union(['menu', 'hud', 'off']).default(DEFAULTS.chatBackground).description('Conversation background: menu = idle cockpit line-art only (default); hud = deployed HUD with an idle-cockpit underlay; off = plain navy'),
-  veil: z.number().step(5).min(0).max(100).default(DEFAULTS.veil).description('How opaque the ground surface is over the wallpaper, in percent (lower = wallpaper more visible)'),
-  blur: z.number().step(1).min(0).max(20).default(DEFAULTS.blur).description('How much the wallpaper softens behind a running conversation, in pixels (0 = sharp artwork)'),
-  boot: z.boolean().default(DEFAULTS.boot).description('Play the HUD boot animation while the shell loads'),
+  chatBackground: z.union(['menu', 'hud', 'off']).default(DEFAULTS.chatBackground).description('对话背景：menu = 仅驾驶舱线框（默认）；hud = 展开 HUD 叠加驾驶舱；off = 纯深蓝'),
+  veil: z.number().step(5).min(0).max(100).default(DEFAULTS.veil).description('不透明度：底色盖住壁纸的程度（数值越低，壁纸越清晰）'),
+  blur: z.number().step(1).min(0).max(20).default(DEFAULTS.blur).description('壁纸模糊度（像素，0 = 清晰；进入应用后首页与对话都会模糊）'),
+  boot: z.boolean().default(DEFAULTS.boot).description('加载时播放 HUD 启动动画'),
 })
 
 /** Boot-screen strings come from the bundle's locale files; the script picks by browser language. */

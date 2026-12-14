@@ -5,10 +5,11 @@
  *    variants of the cyan-on-navy HUD palette) through `ctx.theme`.
  * 2. Paints the cockpit as two fixed layers behind the shell: the idle cockpit
  *    frame and the deployed HUD, both real frames from the reference. During
- *    conversations only the idle cockpit shows, blurred into a soft backdrop;
- *    the deployed HUD is reserved for the blank home. Settings arrive through
- *    the globals injected by the Host half (`__qantaHudFrames`,
- *    `__qantaHudConfig`).
+ *    conversations only the idle cockpit shows; the deployed HUD is reserved
+ *    for the blank home. Once the shell has mounted, both layers are softly
+ *    blurred into a backdrop (strength from the `blur` setting, 0 = sharp).
+ *    Settings arrive through the globals injected by the Host half
+ *    (`__qantaHudFrames`, `__qantaHudConfig`).
  *
  * Everything is registered as an effect, so disabling the bundle restores the
  * previous palette, stylesheet and root attribute.
@@ -20,10 +21,10 @@ window.__ModuleLoader__.load({
     const PKG = 'dsh-theme-qanta-hud'
     const ROOT_ATTR = 'data-qanta-hud'
     const frames = globalThis.__qantaHudFrames
-    const cfg = { chatBackground: 'menu', veil: 60, blur: 4, boot: true, ...(globalThis.__qantaHudConfig ?? {}) }
+    const cfg = { chatBackground: 'menu',     veil: 60, blur: 4, boot: true, ...(globalThis.__qantaHudConfig ?? {}) }
     const mode = ['menu', 'hud', 'off'].includes(cfg.chatBackground) ? cfg.chatBackground : 'menu'
     const veil = Number.isFinite(cfg.veil) ? Math.min(100, Math.max(0, cfg.veil)) / 100 : 0.6
-    // How much the wallpaper softens behind a running Session, in pixels.
+    // How much the wallpaper softens once the shell has mounted, in pixels (0 = sharp).
     const blur = Number.isFinite(cfg.blur) ? Math.min(20, Math.max(0, cfg.blur)) : 4
     // Wallpaper strength per conversation-background mode: [idle cockpit, deployed HUD].
     // Default 'menu' shows ONLY the idle cockpit line-art behind conversations — the
@@ -98,16 +99,14 @@ window.__ModuleLoader__.load({
 
     /** Root-scoped variables, canvas, the two wallpaper layers and the home veil; light first, dark on the host's body attribute. */
     const CSS = `
-html[${ROOT_ATTR}]{--qh-canvas:#e9f0fa;--qh-hero-base:rgb(255 255 255 / ${(veil + 0.02).toFixed(2)});--qh-wall-filter:none;--qh-wall-zoom:none}
+html[${ROOT_ATTR}]{--qh-canvas:#e9f0fa;--qh-hero-base:rgb(255 255 255 / ${(veil + 0.02).toFixed(2)});--qh-wall-filter:blur(${blur}px);--qh-wall-zoom:scale(1.03)}
 html[${ROOT_ATTR}] body[data-ds-dark-theme]{--qh-canvas:#070d1f;--qh-hero-base:rgb(10 18 42 / ${heroBase})}
-/* Light mode inverts the artwork. */
-html[${ROOT_ATTR}] body:not([data-ds-dark-theme]){--qh-wall-filter:invert(1) hue-rotate(180deg)}
-/* A running Session softens the cockpit wallpaper a little: the sharp line-art
-   competes with the message column, so it recedes into a backdrop. The zoom
-   pushes the softened edges past the viewport, so no halo shows at the rim.
-   The blank home keeps the artwork sharp. */
-html[${ROOT_ATTR}] body:has([data-phase=active]){--qh-wall-filter:blur(${blur}px);--qh-wall-zoom:scale(1.02)}
-html[${ROOT_ATTR}] body:has([data-phase=active]):not([data-ds-dark-theme]){--qh-wall-filter:invert(1) hue-rotate(180deg) blur(${blur}px)}
+/* Light mode inverts the artwork, keeping the same blur. */
+html[${ROOT_ATTR}] body:not([data-ds-dark-theme]){--qh-wall-filter:invert(1) hue-rotate(180deg) blur(${blur}px)}
+/* Once the shell has mounted, both the home and conversation wallpapers are
+   softly blurred so the artwork recedes behind the UI. The zoom pushes the
+   softened edges past the viewport so no halo shows at the rim. Set blur to 0
+   in Settings for the sharp, unblurred artwork. */
 html[${ROOT_ATTR}] body{background-color:var(--qh-canvas)}
 html[${ROOT_ATTR}] body::before,html[${ROOT_ATTR}] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-position:center center;background-repeat:no-repeat;background-size:cover;filter:var(--qh-wall-filter);transform:var(--qh-wall-zoom);transition:opacity .6s ease,filter .6s ease,transform .6s ease}
 html[${ROOT_ATTR}] body::before{background-image:${IDLE_URL};opacity:${LAYERS[mode][0]}}
@@ -115,13 +114,12 @@ html[${ROOT_ATTR}] body::after{background-image:${HUD_URL};opacity:${LAYERS[mode
 html[${ROOT_ATTR}]:has([data-phase=hero]) body::before{opacity:1}
 html[${ROOT_ATTR}]:has([data-phase=hero]) body::after{opacity:${mode === 'off' ? 0.7 : 0.94}}
 html[${ROOT_ATTR}] [data-phase=hero]{--dsw-alias-bg-base:var(--qh-hero-base)}
-/* Ambient light effect over the static cockpit during conversations: a slow
-   diagonal sky-blue sweep plus a soft breathing halo. Injected as a real layer
-   so it can animate independently of the two wallpaper pseudo-elements. */
+/* Ambient light effect over the static cockpit during conversations: a soft
+   breathing halo only. The former diagonal sweep animated background-position
+   over a 1.6x-viewport layer and forced a full repaint every frame; it has been
+   removed to cut cost. The halo animates compositor-only opacity/transform. */
 html[${ROOT_ATTR}] .qh-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transition:opacity .6s ease}
-html[${ROOT_ATTR}] .qh-glow::before,html[${ROOT_ATTR}] .qh-glow::after{content:"";position:absolute;inset:0}
-html[${ROOT_ATTR}] .qh-glow::before{inset:-30%;background:linear-gradient(105deg,transparent 40%,rgb(125 211 252 / 0) 46%,rgb(125 211 252 / .2) 50%,rgb(125 211 252 / 0) 54%,transparent 60%);background-size:260% 100%;background-repeat:no-repeat;animation:qh-sweep 14s linear infinite}
-html[${ROOT_ATTR}] .qh-glow::after{background:radial-gradient(62% 52% at 50% 44%,rgb(125 211 252 / .16),transparent 72%);animation:qh-breathe 9s ease-in-out infinite}
+html[${ROOT_ATTR}] .qh-glow::after{content:"";position:absolute;inset:0;background:radial-gradient(62% 52% at 50% 44%,rgb(125 211 252 / .16),transparent 72%);animation:qh-breathe 9s ease-in-out infinite}
 html[${ROOT_ATTR}]:has([data-phase=hero]) .qh-glow{opacity:.22}
 html[${ROOT_ATTR}] body:not([data-ds-dark-theme]) .qh-glow{opacity:.45}
 /* The ambient layer is decoration, not a surface. The shell marks every body
@@ -130,9 +128,8 @@ html[${ROOT_ATTR}] body:not([data-ds-dark-theme]) .qh-glow{opacity:.45}
    window undraggable. \`initial\` computes to \`none\`, which contributes no
    box at all, so the layer stays out of the window's drag geometry. */
 html[${ROOT_ATTR}] body > div#qh-glow{-webkit-app-region:initial}
-@keyframes qh-sweep{from{background-position:210% 0}to{background-position:-70% 0}}
 @keyframes qh-breathe{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.06)}}
-@media (prefers-reduced-motion:reduce){html[${ROOT_ATTR}] body::before,html[${ROOT_ATTR}] body::after{transition:none}html[${ROOT_ATTR}] .qh-glow::before,html[${ROOT_ATTR}] .qh-glow::after{animation:none}html[${ROOT_ATTR}] .qh-glow::after{opacity:.5}}`
+@media (prefers-reduced-motion:reduce){html[${ROOT_ATTR}] body::before,html[${ROOT_ATTR}] body::after{transition:none}html[${ROOT_ATTR}] .qh-glow::after{animation:none;opacity:.5}}`
 
     return {
       // Older Harness profiles do not expose a `styles` service: inject the
