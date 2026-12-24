@@ -114,6 +114,16 @@ html[${ROOT_ATTR}] body::after{background-image:${HUD_URL};opacity:${LAYERS[mode
 html[${ROOT_ATTR}]:has([data-phase=hero]) body::before{opacity:1}
 html[${ROOT_ATTR}]:has([data-phase=hero]) body::after{opacity:${mode === 'off' ? 0.7 : 0.94}}
 html[${ROOT_ATTR}] [data-phase=hero]{--dsw-alias-bg-base:var(--qh-hero-base)}
+/* Side conversations (sidechat) open in a dockkit pane of the right column.
+   The centre column stacks only two grounds — the app frame and the
+   conversation root — so the wallpaper reads through them. The sidechat
+   column stacked three more (the right column on macOS, the pane, and the
+   panel root) and the extra translucent grounds buried the artwork. While a
+   sidechat is open the container grounds are cleared, so the sidechat shows
+   the same cockpit wallpaper as the main conversation. \`[data-sidechat]\` is
+   the sidechat root's stable attribute; the hashed CSS-module class is not. */
+html[${ROOT_ATTR}] [data-rightbar-col]:has([data-sidechat]){background:transparent}
+html[${ROOT_ATTR}] [data-dockkit-pane]:has([data-sidechat]){background:transparent}
 /* Ambient light effect over the static cockpit during conversations: a soft
    breathing halo only. The former diagonal sweep animated background-position
    over a 1.6x-viewport layer and forced a full repaint every frame; it has been
